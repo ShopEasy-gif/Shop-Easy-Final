@@ -13,7 +13,7 @@ function Cart({ cart, cartSummary, refreshCart, increaseQty, decreaseQty, remove
 
   useEffect(() => {
     refreshCart();
-  }, []);
+  }, [refreshCart]);
 
   return (
     <div className="container py-5">

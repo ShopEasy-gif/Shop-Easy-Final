@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Navbar from "./components/Navbar";
 import AppRoutes from "./routes/AppRoutes";
 import { api, getAuthHeaders, getCartHeaders, setCartToken } from "./api";
@@ -18,7 +18,7 @@ function App() {
     total: "0.00",
   });
 
-  const applyCartResponse = (data) => {
+  const applyCartResponse = useCallback((data) => {
     if (data?.cartToken) {
       setCartToken(data.cartToken);
     }
@@ -32,9 +32,9 @@ function App() {
       discount: data?.discount ?? "0.00",
       total: data?.total ?? "0.00",
     });
-  };
+  }, []);
 
-  const refreshCart = async () => {
+  const refreshCart = useCallback(async () => {
     try {
       const response = await api.get("/cart/", {
         headers: getCartHeaders(),
@@ -43,11 +43,11 @@ function App() {
     } catch (error) {
       console.error("Unable to load cart:", error);
     }
-  };
+  }, [applyCartResponse]);
 
   useEffect(() => {
     refreshCart();
-  }, []);
+  }, [refreshCart]);
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -82,7 +82,7 @@ function App() {
 
   useEffect(() => {
     refreshCart();
-  }, [user]);
+  }, [user, refreshCart]);
 
   useEffect(() => {
     const handleUserProfileUpdated = (event) => {
